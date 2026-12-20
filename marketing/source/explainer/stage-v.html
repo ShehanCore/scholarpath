@@ -1,0 +1,451 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700;800&family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=block">
+<style>
+  :root {
+    --ink:#10202F; --muted:#4B5A6B; --navy:#0B2A4A; --teal:#0E7383; --gold:#F2AE3D; --gold-dark:#C98A1B;
+    --page:#EDEFF2; --surface:#fff; --surface2:#F4F5F7; --border:#E1E5EA;
+    --tint-bg:#E3F1F2; --tint-fg:#0A5A66; --ver-bg:#E3F1EF; --ver-fg:#0B5560;
+    --closing-bg:#FCEBC8; --closing-fg:#6B4200; --up-bg:#E5EBF2;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:1080px; height:1920px; overflow:hidden; background:var(--page); }
+  #stage { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:Manrope,sans-serif; color:var(--ink); background:var(--page); }
+  .abs { position:absolute; }
+  .scene { position:absolute; inset:0; will-change:transform,opacity; }
+  #grid { inset:-40px; background-image:radial-gradient(rgba(11,42,74,.13) 2px, transparent 2.5px); background-size:44px 44px; }
+  .blob { border-radius:50%; filter:blur(2px); }
+
+  /* Kinetic headline */
+  .head { left:140px; width:700px; }
+  .eyebrow { display:inline-flex; align-items:center; gap:14px; font:800 22px/1 Manrope; letter-spacing:.16em; text-transform:uppercase; color:var(--teal); margin-bottom:26px; }
+  .eyebrow b { display:inline-grid; place-items:center; width:46px; height:46px; border-radius:14px; background:var(--teal); color:#fff; font:800 20px/1 'IBM Plex Mono'; letter-spacing:0; }
+  .kh { font:800 76px/1.04 Urbanist; letter-spacing:-.02em; color:var(--navy); }
+  .kh .w { display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.08em; margin-right:.22em; }
+  .kh .w > span { display:inline-block; will-change:transform; }
+  .kh .hl { color:var(--teal); }
+  .subline { font:600 30px/1.4 Manrope; color:var(--muted); margin-top:26px; }
+
+  /* Cards / windows */
+  .win { background:var(--surface); border-radius:28px; box-shadow:0 30px 80px rgba(11,42,74,.16), 0 2px 0 rgba(11,42,74,.04); overflow:hidden; }
+  .bar { height:58px; background:var(--surface2); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; padding:0 22px; }
+  .bar i { width:14px; height:14px; border-radius:50%; background:#D5DBE1; display:block; }
+  .bar .t { margin-left:14px; font:600 18px/1 'IBM Plex Mono'; color:var(--muted); }
+  .chip { display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:999px; font:700 20px/1 Manrope; white-space:nowrap; }
+  .chip.ver { background:var(--ver-bg); color:var(--ver-fg); }
+  .chip.closing { background:var(--closing-bg); color:var(--closing-fg); }
+  .chip.up { background:var(--up-bg); color:var(--navy); }
+  .chip.f { background:#fff; color:var(--navy); border:2px solid var(--border); padding:12px 22px; font-size:22px; }
+  .chip.f.on { background:var(--teal); color:#fff; border-color:var(--teal); }
+  .btn { display:inline-flex; align-items:center; gap:12px; padding:20px 30px; border-radius:16px; font:800 24px/1 Manrope; }
+  .btn.teal { background:var(--teal); color:#fff; }
+  .btn.ghost { background:#fff; color:var(--navy); border:2px solid var(--border); }
+  .btn.gold { background:var(--gold); color:var(--navy); }
+  .ln { height:14px; border-radius:7px; background:#E7EAEE; }
+
+  /* Problem tabs */
+  .tab { width:330px; height:210px; }
+  .tab .body { padding:22px; }
+  .tab .q { margin-top:18px; }
+  #probtext { left:0; right:0; top:780px; text-align:center; }
+  .pline { font:800 84px/1.12 Urbanist; letter-spacing:-.02em; color:var(--navy); }
+  .pline .w { display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.08em; margin:0 .12em; }
+  .pline .w > span { display:inline-block; }
+  .pline .gold { color:var(--gold-dark); }
+  #probback { left:20px; top:700px; width:1040px; height:560px; border-radius:60px; background:rgba(237,239,242,.88); filter:blur(18px); }
+
+  /* Reveal / CTA */
+  .dark { background:var(--navy); }
+  .circle { border-radius:50%; background:var(--navy); }
+  .center { inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#fff; }
+  .flag { font:800 26px/1 Manrope; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); }
+  .cta h1 { font:800 86px/1.04 Urbanist; letter-spacing:-.02em; }
+  .url { font:700 34px/1 'IBM Plex Mono'; color:#fff; }
+  .fine { font:600 22px/1.45 Manrope; color:#D3DDE8; }
+
+  /* Finder */
+  .search { height:84px; border-radius:20px; border:2px solid var(--border); display:flex; align-items:center; gap:18px; padding:0 26px; font:700 30px/1 Manrope; color:var(--navy); }
+  .caret { width:3px; height:36px; background:var(--teal); display:inline-block; vertical-align:middle; margin-left:3px; }
+  .row { display:flex; align-items:center; justify-content:space-between; padding:22px 26px; border:2px solid var(--border); border-radius:20px; background:#fff; }
+  .row .n { font:800 27px/1.15 Urbanist; color:var(--navy); }
+  .row .m { font:600 19px/1 Manrope; color:var(--muted); margin-top:10px; }
+
+  /* Calendar */
+  .cal { display:grid; grid-template-columns:repeat(7, 1fr); gap:10px; }
+  .dow { font:800 17px/1 Manrope; color:var(--muted); text-align:center; letter-spacing:.06em; }
+  .day { height:74px; border-radius:14px; background:var(--surface2); font:700 22px/1 'IBM Plex Mono'; color:var(--navy); padding:10px 12px; position:relative; }
+  .day.hot { background:var(--closing-bg); }
+  .day .dot { position:absolute; left:12px; bottom:12px; width:12px; height:12px; border-radius:50%; background:var(--gold-dark); }
+  .tag { position:absolute; white-space:nowrap; padding:10px 16px; border-radius:12px; background:var(--navy); color:#fff; font:700 19px/1 Manrope; }
+
+  /* Email */
+  .field { display:flex; gap:18px; align-items:center; padding:18px 0; border-bottom:2px solid var(--border); font:600 24px/1.2 Manrope; }
+  .field .k { width:150px; color:var(--muted); font-weight:700; }
+  .field .v { color:var(--navy); font-weight:700; }
+
+  #cursor { left:0; top:0; width:44px; height:44px; z-index:50; will-change:transform; filter:drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
+  .ripple { width:80px; height:80px; margin:-40px 0 0 -40px; border-radius:50%; border:4px solid var(--teal); z-index:49; opacity:0; }
+  #wipe { top:-200px; height:1480px; width:900px; background:var(--teal); z-index:60; transform:skewX(-14deg); }
+  #wipe2 { top:-200px; height:1480px; width:500px; background:var(--gold); z-index:59; transform:skewX(-14deg); }
+  .head { left:90px !important; width:900px !important; top:190px !important; }
+  .kh { font-size:80px; }
+  .pline { font-size:74px; padding:0 60px; text-wrap:balance; }
+  .fine { font-size:27px !important; }
+  .cta h1 { font-size:70px; }
+  #ctarow { flex-direction:column; gap:30px !important; }
+  #ctafine { left:60px; right:60px; bottom:90px !important; }
+  #wipe, #wipe2 { top:-260px; height:2440px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid" class="abs"></div>
+  <div class="abs blob" id="b1" style="width:520px;height:520px;background:rgba(14,115,131,.10)"></div>
+  <div class="abs blob" id="b2" style="width:380px;height:380px;background:rgba(242,174,61,.16)"></div>
+
+  <!-- 1. Problem -->
+  <div class="scene" id="sc-prob">
+    <div id="tabs"></div>
+    <div class="abs" id="probback"></div>
+    <div class="abs" id="probtext">
+      <div class="pline" id="p1"></div>
+      <div class="pline" id="p2"></div>
+    </div>
+    <div class="abs pline" id="q1" style="left:0;right:0;top:880px;text-align:center"></div>
+    <div class="abs pline" id="q2" style="left:0;right:0;top:880px;text-align:center"></div>
+    <div class="abs pline" id="q3" style="left:0;right:0;top:880px;text-align:center"></div>
+  </div>
+
+  <!-- 2. Reveal -->
+  <div class="abs circle" id="revcircle" style="left:540px;top:960px;width:10px;height:10px;z-index:20"></div>
+  <div class="scene" id="sc-reveal" style="z-index:21">
+    <div class="abs" id="sparks"></div>
+    <div class="abs center">
+      <img id="rlogo" src="logo-clear.png" style="width:620px">
+      <div class="flag" id="rflag" style="margin-top:46px">Built for students in Sri Lanka</div>
+    </div>
+  </div>
+
+  <!-- 3. Find -->
+  <div class="scene" id="sc-find">
+    <div class="abs head" style="top:300px">
+      <div class="eyebrow"><b>01</b>Find</div>
+      <div class="kh" id="h-find"></div>
+      <div class="subline" id="s-find">See when each one closes, at a glance.</div>
+    </div>
+    <div class="abs win" id="w-find" style="left:100px;top:780px;width:880px;height:840px">
+      <div class="bar"><i></i><i></i><i></i><span class="t">scholarpath / scholarships</span></div>
+      <div style="padding:34px">
+        <div class="search"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0E7383" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="typed"></span><span class="caret" id="caret"></span></div>
+        <div style="display:flex;gap:14px;margin:24px 0 26px">
+          <span class="chip f" id="f1">Master's</span><span class="chip f" id="f2">Europe</span><span class="chip f" id="f3">Any subject</span>
+        </div>
+        <div id="rows" style="display:flex;flex-direction:column;gap:16px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Verified -->
+  <div class="scene" id="sc-ver">
+    <div class="abs head" style="top:300px">
+      <div class="eyebrow"><b>02</b>Verified</div>
+      <div class="kh" id="h-ver"></div>
+      <div class="subline" id="s-ver">With the date we last checked it.</div>
+    </div>
+    <div class="abs win" id="w-ver" style="left:110px;top:860px;width:860px;height:720px">
+      <div class="bar"><i></i><i></i><i></i><span class="t">scholarpath / erasmus-mundus</span></div>
+      <div style="padding:46px 50px">
+        <div style="font:700 20px/1 Manrope;color:var(--muted);letter-spacing:.12em;text-transform:uppercase">European Union · Master's</div>
+        <div style="font:800 56px/1.05 Urbanist;color:var(--navy);margin-top:20px;letter-spacing:-.015em">Erasmus Mundus<br>Joint Master's</div>
+        <div style="display:flex;gap:14px;margin-top:34px;align-items:center">
+          <span class="chip ver" id="verchip" style="font-size:24px;padding:14px 22px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B5560" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path id="tick" d="M4 12.5l5 5L20 6.5" stroke-dasharray="26" stroke-dashoffset="26"/></svg>Dates checked 22 Oct 2026</span>
+        </div>
+        <div style="margin-top:34px;display:flex;flex-direction:column;gap:16px">
+          <div class="ln" style="width:92%"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:86%"></div>
+        </div>
+        <div class="btn teal" id="verbtn" style="margin-top:44px">Verify on the official website<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></div>
+      </div>
+    </div>
+    <div class="abs" id="shield" style="left:860px;top:760px;width:150px;height:150px;border-radius:40px;background:var(--gold);display:grid;place-items:center;box-shadow:0 20px 50px rgba(201,138,27,.35)">
+      <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#0B2A4A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m8.5 12 2.5 2.5L16 9.5"/></svg>
+    </div>
+  </div>
+
+  <!-- 5. Checklist -->
+  <div class="scene" id="sc-check">
+    <div class="abs head" style="top:300px">
+      <div class="eyebrow"><b>03</b>Check</div>
+      <div class="kh" id="h-check"></div>
+      <div class="subline" id="s-check">Built around what selection committees weigh.</div>
+    </div>
+    <div class="abs win" style="left:100px;top:860px;width:880px;height:640px">
+      <div class="bar"><i></i><i></i><i></i><span class="t">scholarpath / checklist</span></div>
+      <div style="display:flex;gap:46px;padding:50px">
+        <div style="position:relative;width:250px;height:250px;flex:none">
+          <svg width="250" height="250" viewBox="0 0 250 250"><circle cx="125" cy="125" r="104" fill="none" stroke="#E7EAEE" stroke-width="26"/><circle id="ring" cx="125" cy="125" r="104" fill="none" stroke="#0E7383" stroke-width="26" stroke-linecap="round" stroke-dasharray="653.5" stroke-dashoffset="653.5" transform="rotate(-90 125 125)"/></svg>
+          <div class="abs" style="inset:0;display:grid;place-items:center;text-align:center"><div><div id="pct" style="font:800 64px/1 Urbanist;color:var(--navy)">0%</div><div style="font:700 18px/1 Manrope;color:var(--muted);margin-top:8px">ready</div></div></div>
+        </div>
+        <div id="items" style="flex:1;display:flex;flex-direction:column;gap:18px;padding-top:6px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Deadlines -->
+  <div class="scene" id="sc-cal">
+    <div class="abs head" style="top:300px">
+      <div class="eyebrow"><b>04</b>Plan</div>
+      <div class="kh" id="h-cal"></div>
+      <div class="subline" id="s-cal">With a reminder before it closes.</div>
+    </div>
+    <div class="abs win" id="w-cal" style="left:100px;top:860px;width:880px;height:700px">
+      <div class="bar"><i></i><i></i><i></i><span class="t">scholarpath / deadlines</span></div>
+      <div style="padding:34px 40px">
+        <div style="font:800 38px/1 Urbanist;color:var(--navy);margin-bottom:26px">January 2027</div>
+        <div class="cal" style="margin-bottom:12px"><div class="dow">MON</div><div class="dow">TUE</div><div class="dow">WED</div><div class="dow">THU</div><div class="dow">FRI</div><div class="dow">SAT</div><div class="dow">SUN</div></div>
+        <div class="cal" id="days" style="position:relative"></div>
+      </div>
+    </div>
+    <div class="abs" id="tag15" ></div>
+    <div class="abs win" id="toast" style="left:210px;top:1620px;width:660px;padding:26px 30px;display:flex;gap:22px;align-items:center;border-radius:24px;z-index:5">
+      <div id="bell" style="width:70px;height:70px;border-radius:20px;background:var(--gold);display:grid;place-items:center;flex:none"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#0B2A4A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+      <div><div style="font:800 18px/1 Manrope;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dark)">Reminder</div><div style="font:700 25px/1.25 Manrope;color:var(--navy);margin-top:8px">Erasmus Mundus Joint Master's<br>closes in 7 days</div></div>
+    </div>
+  </div>
+
+  <!-- 7. Email -->
+  <div class="scene" id="sc-mail">
+    <div class="abs head" style="top:300px">
+      <div class="eyebrow"><b>05</b>Reach out</div>
+      <div class="kh" id="h-mail"></div>
+      <div class="subline" id="s-mail">Straight from your own inbox.</div>
+    </div>
+    <div class="abs win" id="w-mail" style="left:100px;top:800px;width:880px;height:820px">
+      <div class="bar"><i></i><i></i><i></i><span class="t">scholarpath / write-email</span></div>
+      <div style="padding:20px 46px">
+        <div class="field"><span class="k">To</span><span class="v">Professor A. Perera</span></div>
+        <div class="field"><span class="k">University</span><span class="v">University of Amsterdam</span></div>
+        <div class="field"><span class="k">Subject</span><span class="v"><span id="subj"></span><span class="caret" id="caret2"></span></span></div>
+        <div id="body" style="display:flex;flex-direction:column;gap:18px;margin:30px 0 36px"></div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <span class="btn teal" id="gmail"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Open in Gmail</span>
+          <span class="btn ghost">Open in Outlook</span>
+          <span class="btn ghost">Copy email instead</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. CTA -->
+  <div class="abs circle" id="ctacircle" style="left:540px;top:960px;width:10px;height:10px;z-index:30"></div>
+  <div class="scene cta" id="sc-cta" style="z-index:31">
+    <div class="abs center">
+      <img id="clogo" src="logo-clear.png" style="width:380px">
+      <h1 id="ctah" style="margin-top:40px">Find the right scholarship.<br><span style="color:var(--gold)">Apply with confidence.</span></h1>
+      <div style="display:flex;gap:26px;align-items:center;margin-top:50px" id="ctarow">
+        <span class="btn gold" id="ctapill" style="font-size:30px;padding:26px 44px;border-radius:999px;position:relative;overflow:hidden">Check your eligibility<span id="shine" class="abs" style="top:-20px;width:60px;height:140px;background:rgba(255,255,255,.55);transform:skewX(-20deg)"></span></span>
+        <span class="url" id="ctaurl">scholarpath-one.vercel.app</span>
+      </div>
+      <div class="fine" id="ctafine" style="position:absolute;bottom:56px">Information only. Funding is never guaranteed. Always verify details on the official website.</div>
+    </div>
+  </div>
+
+  <div class="abs" id="wipe2"></div>
+  <div class="abs" id="wipe"></div>
+  <div class="abs ripple" id="rip"></div>
+  <svg class="abs" id="cursor" viewBox="0 0 24 24"><path d="M4 2.5l15.5 9-6.7 1.6 3.9 7-2.9 1.5-3.8-7-4.9 4.6z" fill="#fff" stroke="#0B2A4A" stroke-width="1.6" stroke-linejoin="round"/></svg>
+</div>
+<script>
+// ---------- timeline (seconds); retimed to the narration ----------
+const T = window.T = Object.assign({
+  p1: 0.35, p1b: 1.95, p2: 3.55, p2b: 5.3, p2c: 7.0, implode: 8.9,
+  reveal: 9.4, flag: 10.6, find: 12.6, ver: 18.6, check: 22.8, cal: 27.2, mail: 31.3, cta: 36.0, end: 43.6,
+}, window.T_OVERRIDE || {});
+
+const clamp = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg = (t,a,b)=>clamp((t-a)/(b-a));
+const eOut = x=>1-Math.pow(1-x,3);
+const eIO = x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack = x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const $=id=>document.getElementById(id);
+const S=(el,{x=0,y=0,s=1,r=0,o=1}={})=>{el.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;el.style.opacity=o;};
+const SFX = window.SFX = [];
+const sfx=(t,type,gain=1)=>SFX.push({t:+t.toFixed(3),type,gain});
+
+// kinetic text builder
+function kinetic(el, text){ el.innerHTML = text.split(' ').map(w=>{const hl=w.startsWith('*');w=w.replace('*','');return `<span class="w"><span class="${hl?'hl':''}">${w}</span></span>`}).join(''); return [...el.querySelectorAll('.w > span')]; }
+function playWords(spans,t,start,step=.07){ spans.forEach((s,i)=>{const k=eOut(seg(t,start+i*step,start+i*step+.5)); s.style.transform=`translateY(${(1-k)*110}%)`;}); }
+
+// ---------- 1. Problem ----------
+const TABS=[[40,90,-8,'Deadline?'],[400,60,5,'Eligibility?'],[720,140,-4,'Closes when?'],[60,360,7,'Which documents?'],[700,420,6,'Is it still open?'],[380,300,-6,'Deadline?'],[50,1330,-5,'Who checked this?'],[710,1300,4,'Eligibility?'],[380,1500,-7,'Which one fits?'],[40,1640,5,'Documents?'],[720,1620,-2,'Tab 14 of 27'],[400,1260,3,'Closes ?']];
+const tabsEl=$('tabs');
+TABS.forEach(([x,y,r,q],i)=>{const d=document.createElement('div');d.className='abs win tab';d.style.left=x+'px';d.style.top=y+'px';
+  d.innerHTML=`<div class="bar" style="height:44px"><i></i><i></i><i></i></div><div class="body"><div class="ln" style="width:80%"></div><div class="ln" style="width:55%;margin-top:12px"></div><div class="q"><span class="chip ${i%3==0?'closing':'up'}">${q}</span></div></div>`;
+  tabsEl.appendChild(d); d._x=x;d._y=y;d._r=r;d._t=T.p2+ (i*0.22) - (i>5?0.4:0);});
+const tabs=[...tabsEl.children];
+tabs.forEach(d=>sfx(d._t,'pop',.5));
+const P1=kinetic($('p1'),"Applying for a scholarship abroad"); const P2=kinetic($('p2'),"shouldn't feel like *this.");
+$('p2').querySelector('.hl').className='gold';
+const Q=[kinetic($('q1'),"Dozens of browser *tabs."),kinetic($('q2'),"Deadlines *everywhere."),kinetic($('q3'),"What are you *missing?")];
+['q1','q2','q3'].forEach(id=>$(id).querySelectorAll('.hl').forEach(e=>e.className='gold'));
+
+// ---------- 2. Reveal ----------
+const sparks=$('sparks'); for(let i=0;i<14;i++){const s=document.createElement('div');s.className='abs';s.style.cssText=`left:540px;top:960px;width:16px;height:16px;margin:-8px;border-radius:50%;background:${i%2?'#F2AE3D':'#2BA3B5'}`;sparks.appendChild(s);}
+
+// ---------- 3. Find ----------
+const HF=kinetic($('h-find'),"Search by subject, level and *destination.");
+const ROWS=[["Erasmus Mundus Joint Master's","European Union · Master's","Closes 15 Jan 2027"],["Clarendon Fund","United Kingdom · Master's, PhD","Closes 26 Jan 2027"],["NL Scholarship","Netherlands · Bachelor's, Master's","Closes 1 Feb 2027"],["Swedish Institute Scholarships","Sweden · Master's","Closes 24 Feb 2027"]];
+$('rows').innerHTML=ROWS.map(r=>`<div class="row"><div><div class="n">${r[0]}</div><div class="m">${r[1]}</div></div><span class="chip up" style="font-family:'IBM Plex Mono';font-weight:600">${r[2]}</span></div>`).join('');
+const rows=[...$('rows').children];
+const QUERY="Master's in Europe";
+
+// ---------- 4. Verified ----------
+const HV=kinetic($('h-ver'),"Every record links to its *official website.");
+// ---------- 5. Checklist ----------
+const HC=kinetic($('h-check'),"Review your application *before you apply.");
+const ITEMS=["Statement of purpose","Academic transcripts","Two reference letters","English test results","CV"];
+$('items').innerHTML=ITEMS.map(n=>`<div style="display:flex;align-items:center;gap:18px;padding:18px 22px;border-radius:18px;background:var(--surface2)"><span class="box" style="width:40px;height:40px;border-radius:12px;border:3px solid #CBD2D9;display:grid;place-items:center;flex:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5" stroke-dasharray="26" stroke-dashoffset="26"/></svg></span><span style="font:700 25px/1.2 Manrope;color:var(--navy)">${n}</span></div>`).join('');
+const items=[...$('items').children];
+// ---------- 6. Calendar ----------
+const HCAL=kinetic($('h-cal'),"Every deadline in *one calendar.");
+const days=$('days'); for(let i=0;i<4;i++){const e=document.createElement('div');days.appendChild(e);}
+for(let d=1;d<=31;d++){const e=document.createElement('div');e.className='day'+((d==15||d==26)?' hot':'');e.textContent=d;if(d==15||d==26){const dot=document.createElement('span');dot.className='dot';e.appendChild(dot);}days.appendChild(e);}
+const dayEls=[...days.children].slice(4);
+// ---------- 7. Email ----------
+const HM=kinetic($('h-mail'),"Write to universities and *professors.");
+const SUBJ="Prospective Master's student: research interests";
+$('body').innerHTML=[96,88,92,70,84,40].map(w=>`<div class="ln" style="width:${w}%;transform-origin:left"></div>`).join('');
+const bodyLines=[...$('body').children];
+
+// ---------- scene envelope ----------
+function env(el,t,a,b,{inX=100,outX=-100}={}){
+  const i=eOut(seg(t,a,a+.55)), o=eIO(seg(t,b-.45,b));
+  const vis=t>=a-.01 && t<=b+.01;
+  el.style.display=vis?'block':'none'; if(!vis) return;
+  S(el,{x:(1-i)*inX + o*outX, o:Math.min(i,1-o)});
+}
+function wipeAt(t,at){ const k=seg(t,at-.45,at+.45); const x=lerp(-1300,2300,eIO(k)); $('wipe').style.transform=`translateX(${x}px) skewX(-14deg)`; $('wipe2').style.transform=`translateX(${x-260}px) skewX(-14deg)`; return k>0&&k<1; }
+
+// ---------- cursor path ----------
+let PATHS=[]; let CLICKS=[];
+function cursorAt(t){ for(const P of PATHS){ if(t<P[0][0]||t>P[P.length-1][0]) continue;
+  for(let i=0;i<P.length-1;i++){const [t0,x0,y0]=P[i],[t1,x1,y1]=P[i+1]; if(t>=t0&&t<=t1){const k=eIO(seg(t,t0,t1));return [lerp(x0,x1,k),lerp(y0,y1,k),Math.min(seg(t,P[0][0],P[0][0]+.25),1-seg(t,P[P.length-1][0]-.25,P[P.length-1][0]))];}} } return null; }
+
+function circ(id,r){const e=$(id).style;e.width=e.height=r+'px';e.marginLeft=e.marginTop=(-r/2)+'px';e.display=r>1?'block':'none';}
+function ctr(id){const r=$(id).getBoundingClientRect();return [r.left+r.width/2, r.top+r.height/2];}
+function build(){
+  const F1=ctr('f1'),F2=ctr('f2'),VB=ctr('verbtn'),GM=ctr('gmail');
+  SFX.length=0; tabs.forEach(d=>sfx(d._t,'pop',.45));
+  sfx(T.implode,'whooshrev',.9); sfx(T.reveal+.15,'boom',1); sfx(T.flag,'chime',.5);
+  // Find
+  const f=T.find; sfx(f-.3,'whoosh',.9);
+  const typeStart=f+1.0; for(let i=0;i<QUERY.length;i+=2) sfx(typeStart+i*.06,'tick',.35);
+  PATHS=[];PATHS.push([[f+.6,900,1850],[f+2.4,F1[0],F1[1]],[f+2.7,F1[0],F1[1]],[f+3.1,F2[0],F2[1]],[f+3.4,F2[0],F2[1]],[f+5.4,800,1500]]);
+  CLICKS=[[f+2.6,F1[0],F1[1]],[f+3.3,F2[0],F2[1]]];
+  // Verified
+  const v=T.ver; sfx(v-.3,'whoosh',.9); sfx(v+1.6,'chime',.7);
+  PATHS.push([[v+.6,900,1850],[v+3.0,VB[0],VB[1]],[v+3.4,VB[0],VB[1]],[v+4.1,VB[0]+120,VB[1]+60]]); CLICKS.push([v+3.2,VB[0],VB[1]]);
+  // Check
+  const c=T.check; sfx(c-.3,'whoosh',.9); [0,1,2,3].forEach(i=>sfx(c+1.3+i*.55,'pop',.5));
+  // Calendar
+  const k=T.cal; sfx(k-.3,'whoosh',.9); sfx(k+1.8,'pop',.6); sfx(k+2.1,'pop',.6); sfx(k+3.0,'chime',.9);
+  // Mail
+  const m=T.mail; sfx(m-.3,'whoosh',.9); for(let i=0;i<SUBJ.length;i+=3) sfx(m+1.1+i*.035,'tick',.3);
+  PATHS.push([[m+2.6,900,1850],[m+3.8,GM[0],GM[1]],[m+4.2,GM[0],GM[1]],[m+4.7,GM[0]+120,GM[1]+60]]); CLICKS.push([m+4.0,GM[0],GM[1]]);
+  CLICKS.forEach(c=>sfx(c[0],'click',.8));
+  sfx(T.cta-.2,'whoosh',1); sfx(T.cta+.35,'boom',.8); sfx(T.cta+1.6,'chime',.5);
+}
+
+window.render = function(t){
+  // background drift
+  $('grid').style.transform=`translate(${(t*6)%44}px,${(t*4)%44}px)`;
+  S($('b1'),{x:1300+Math.sin(t*.4)*80,y:-120+Math.cos(t*.3)*60}); S($('b2'),{x:-80+Math.cos(t*.35)*70,y:760+Math.sin(t*.5)*50});
+
+  // 1. Problem
+  const prob=$('sc-prob'); prob.style.display=t<T.reveal+.6?'block':'none';
+  playWords(P1,t,T.p1,.08); playWords(P2,t,T.p1b,.1);
+  const textOut=eIO(seg(t,T.p2-.25,T.p2+.1)); $('probtext').style.transform=`translateY(${-textOut*60}px)`; $('probtext').style.opacity=1-textOut;
+  const qs=[T.p2,T.p2b,T.p2c,T.implode]; Q.forEach((q,i)=>{const el=$('q'+(i+1)); const a=qs[i],b=qs[i+1]; el.style.display=(t>=a&&t<b)?'block':'none'; playWords(q,t,a,.08); const o=eIO(seg(t,b-.25,b)); el.style.opacity=1-o; el.style.transform=`translateY(${-o*50}px) scale(${i==2?1+.05*Math.sin(seg(t,a+.5,a+.9)*Math.PI):1})`;});
+  const imp=eIO(seg(t,T.implode,T.implode+.55));
+  tabs.forEach((d,i)=>{const a=seg(t,d._t,d._t+.45); const k=eBack(a); const fl=Math.sin(t*1.3+i)*6;
+    const cx=540-165, cy=960-105; const x=lerp(0,cx-d._x,imp), y=lerp(fl,cy-d._y,imp);
+    S(d,{x,y,s:(a?lerp(.5,1,k):0)*(1-imp*.85),r:d._r*(1-imp)+imp*40,o:a?Math.min(1,a*3)*(1-seg(t,T.implode+.35,T.implode+.55)):0});});
+  // text: emphasise chaos lines after tabs appear
+  $('probback').style.opacity=1-seg(t,T.implode-.2,T.implode+.2);
+
+  // 2. Reveal
+  const rc=eIO(seg(t,T.implode+.35,T.reveal+.5)); const rOut=eIO(seg(t,T.find-.5,T.find));
+  const rad=rc*2300*(1-rOut); circ('revcircle',rad);
+  const rv=$('sc-reveal'); rv.style.display=(t>T.reveal-.1&&t<T.find)?'block':'none';
+  const lk=seg(t,T.reveal,T.reveal+.7); S($('rlogo'),{s:lerp(.3,1,eBack(lk)),o:Math.min(1,lk*3)*(1-rOut)});
+  const fk=eOut(seg(t,T.flag,T.flag+.5)); S($('rflag'),{y:(1-fk)*30,o:fk*(1-rOut)});
+  [...sparks.children].forEach((s,i)=>{const a=i/14*Math.PI*2; const k=eOut(seg(t,T.reveal+.1,T.reveal+1.1)); const d=lerp(40,520+(i%3)*80,k); S(s,{x:Math.cos(a)*d,y:Math.sin(a)*d,s:1-k*.6,o:(k>0&&k<1)?1-k:0});});
+
+  // 3. Find
+  env($('sc-find'),t,T.find,T.ver); playWords(HF,t,T.find+.2);
+  S($('s-find'),{y:(1-eOut(seg(t,T.find+.9,T.find+1.4)))*20,o:seg(t,T.find+.9,T.find+1.4)});
+  S($('w-find'),{y:(1-eBack(seg(t,T.find+.1,T.find+.8)))*120,o:seg(t,T.find+.1,T.find+.4)});
+  const nT=Math.floor(clamp((t-(T.find+1.0))/.06,0,QUERY.length)); $('typed').textContent=QUERY.slice(0,nT);
+  $('caret').style.opacity=(Math.floor(t*2.5)%2||nT<QUERY.length)?1:0;
+  [['f1',T.find+2.6],['f2',T.find+3.3]].forEach(([id,at])=>{const on=t>=at; $(id).classList.toggle('on',on); const p=seg(t,at,at+.3); $(id).style.transform=`scale(${1+.12*Math.sin(p*Math.PI)})`;});
+  rows.forEach((r,i)=>{const a=seg(t,T.find+3.7+i*.18,T.find+4.3+i*.18); S(r,{y:(1-eBack(a))*60,o:a});});
+  rows.forEach((r,i)=>{ if(i===0){ const h=seg(t,T.find+4.8,T.find+5.2); r.style.borderColor=h>0?'#0E7383':'#E1E5EA'; } });
+
+  // 4. Verified
+  env($('sc-ver'),t,T.ver,T.check); playWords(HV,t,T.ver+.2);
+  S($('s-ver'),{y:(1-eOut(seg(t,T.ver+.9,T.ver+1.4)))*20,o:seg(t,T.ver+.9,T.ver+1.4)});
+  S($('w-ver'),{s:lerp(.85,1,eBack(seg(t,T.ver+.1,T.ver+.8))),o:seg(t,T.ver+.1,T.ver+.4)});
+  const vc=seg(t,T.ver+1.3,T.ver+1.7); S($('verchip'),{s:vc?lerp(.6,1,eBack(vc)):.6,o:vc});
+  $('tick').setAttribute('stroke-dashoffset',26*(1-eOut(seg(t,T.ver+1.6,T.ver+2.0))));
+  const sh=seg(t,T.ver+2.0,T.ver+2.5); S($('shield'),{s:sh?eBack(sh):0,r:(1-sh)*-30+Math.sin(t*2)*3,o:sh});
+  const vb=seg(t,T.ver+3.2,T.ver+3.5); $('verbtn').style.transform=`scale(${1-.06*Math.sin(vb*Math.PI)})`;
+
+  // 5. Checklist
+  env($('sc-check'),t,T.check,T.cal); playWords(HC,t,T.check+.2);
+  S($('s-check'),{y:(1-eOut(seg(t,T.check+.9,T.check+1.4)))*20,o:seg(t,T.check+.9,T.check+1.4)});
+  let done=0; items.forEach((it,i)=>{const a=seg(t,T.check+.4+i*.12,T.check+.8+i*.12); S(it,{x:(1-eOut(a))*60,o:a});
+    const at=T.check+1.3+i*.55; const box=it.querySelector('.box'), p=it.querySelector('path');
+    if(i<4){const k=seg(t,at,at+.3); if(k>0)done++; box.style.background=k>0?'#0E7383':'transparent'; box.style.borderColor=k>0?'#0E7383':'#CBD2D9'; p.setAttribute('stroke-dashoffset',26*(1-eOut(k))); box.style.transform=`scale(${1+.18*Math.sin(k*Math.PI)})`;}});
+  const pr=eOut(seg(t,T.check+1.3,T.check+3.6))*0.8; $('ring').setAttribute('stroke-dashoffset',653.5*(1-pr)); $('pct').textContent=Math.round(pr*100)+'%';
+
+  // 6. Calendar
+  env($('sc-cal'),t,T.cal,T.mail); playWords(HCAL,t,T.cal+.2);
+  S($('s-cal'),{y:(1-eOut(seg(t,T.cal+.9,T.cal+1.4)))*20,o:seg(t,T.cal+.9,T.cal+1.4)});
+  dayEls.forEach((d,i)=>{const col=(i+4)%7,row=Math.floor((i+4)/7); const a=seg(t,T.cal+.3+(col+row)*.05,T.cal+.7+(col+row)*.05); S(d,{s:a?lerp(.4,1,eBack(a)):.4,o:a});
+    const n=i+1; if(n==15||n==26){const at=T.cal+(n==15?1.8:2.1); const k=seg(t,at,at+.35); d.style.background=k>0?'#FCEBC8':'#F4F5F7'; d.querySelector('.dot').style.transform=`scale(${eBack(k)})`;}});
+  const ts=eOut(seg(t,T.cal+3.0,T.cal+3.5)); S($('toast'),{y:(1-ts)*300,o:ts});
+  $('bell').style.transform=`rotate(${Math.sin((t-T.cal-3.1)*22)*14*(1-seg(t,T.cal+3.1,T.cal+4.2))*(t>T.cal+3.1?1:0)}deg)`;
+
+  // 7. Email
+  env($('sc-mail'),t,T.mail,T.cta+.4,{outX:0}); playWords(HM,t,T.mail+.2);
+  S($('s-mail'),{y:(1-eOut(seg(t,T.mail+.9,T.mail+1.4)))*20,o:seg(t,T.mail+.9,T.mail+1.4)});
+  const ns=Math.floor(clamp((t-(T.mail+1.1))/.035,0,SUBJ.length)); $('subj').textContent=SUBJ.slice(0,ns);
+  $('caret2').style.opacity=(ns>0&&ns<SUBJ.length)||Math.floor(t*2.5)%2?1:0;
+  bodyLines.forEach((l,i)=>{const a=eOut(seg(t,T.mail+2.3+i*.12,T.mail+2.7+i*.12)); l.style.transform=`scaleX(${a})`;});
+  const gb=seg(t,T.mail+4.0,T.mail+4.3); $('gmail').style.transform=`scale(${1-.07*Math.sin(gb*Math.PI)})`;
+
+  // transitions wipes
+  const wiping=[T.ver,T.check,T.cal,T.mail].some(a=>wipeAt(t,a)) ; if(!wiping) $('wipe').style.transform=$('wipe2').style.transform='translateX(-3000px)';
+  if(wiping){ [T.ver,T.check,T.cal,T.mail].forEach(a=>{ if(t>a-.45&&t<a+.45) wipeAt(t,a); }); }
+
+  // 8. CTA
+  const cc=eIO(seg(t,T.cta-.2,T.cta+.5)); const crad=cc*2400; circ('ctacircle',crad);
+  const ct=$('sc-cta'); ct.style.display=t>T.cta?'block':'none';
+  const cl=seg(t,T.cta+.3,T.cta+1.0); S($('clogo'),{s:lerp(.4,1,eBack(cl)),o:Math.min(1,cl*3)});
+  const ch=eOut(seg(t,T.cta+.8,T.cta+1.4)); S($('ctah'),{y:(1-ch)*40,o:ch});
+  const cr=seg(t,T.cta+1.5,T.cta+2.0); S($('ctarow'),{s:cr?lerp(.8,1,eBack(cr)):.8,o:cr});
+  S($('ctafine'),{o:seg(t,T.cta+2.0,T.cta+2.5)});
+  const shn=((t-T.cta-2.4)%2.2)/2.2; $('shine').style.left=(t>T.cta+2.4? lerp(-80,520,clamp(shn/0.45)) : -100)+'px';
+  const fade=seg(t,T.end-.6,T.end); $('stage').style.filter=`brightness(${1-fade})`;
+
+  // cursor + ripple
+  const c=cursorAt(t); if(c){ S($('cursor'),{x:c[0],y:c[1],o:c[2]}); } else $('cursor').style.opacity=0;
+  const rp=CLICKS.find(([a])=>t>=a&&t<a+.5); const rip=$('rip'); if(rp){const k=seg(t,rp[0],rp[0]+.5); rip.style.left=rp[1]+'px'; rip.style.top=rp[2]+'px'; rip.style.transform=`scale(${.3+k*1.2})`; rip.style.opacity=1-k;} else rip.style.opacity=0;
+};
+window.DURATION = T.end;
+window.ready = document.fonts.ready.then(()=>new Promise(r=>{ const imgs=[...document.images]; Promise.all(imgs.map(i=>i.complete?1:new Promise(x=>i.onload=x))).then(r); })).then(()=>{ build(); });
+</script>
+</body>
+</html>
